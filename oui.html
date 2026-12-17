@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les vlogs du lycée</title>
+<meta name="claude:search" content="Page qui réunit les épisodes des vlogs du lycée, classés en saison 1 et saison 2. On choisit une saison puis on ouvre le lien d’un épisode. Style épuré d’école, aux couleurs de Noël avec de la neige.">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:#fbf8f1}
+*{box-sizing:border-box}
+body{margin:0;background:#fbf8f1;color:#2b2622;font-family:"Patrick Hand",cursive;font-size:1.15rem}
+main{max-width:760px;margin:auto;padding:24px 20px 60px}
+header{background:#1f5c3a;color:#fff;border-radius:12px;padding:36px 20px;text-align:center}
+h1{font-size:clamp(2.6rem,9vw,4.5rem);font-weight:400;margin:0}
+header p{margin:4px 0 0;opacity:.85}
+nav{display:flex;justify-content:center;gap:32px;margin:28px 0}
+nav a{color:inherit;text-decoration:none;padding:4px 2px;border-bottom:3px solid transparent;font-size:1.3rem}
+nav a[aria-current]{border-color:#b3262d}
+ul{list-style:none;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+li{background:#fff;border:1px solid #e8e0d0;border-radius:10px;padding:18px}
+.v{display:none}
+h2{font-size:1.4rem;font-weight:400;margin:0 0 8px}
+.t a{color:#b3262d}
+.t span{opacity:.55}
+a:focus-visible{outline:2px solid #b3262d;outline-offset:3px}
+/* école : cahier et tableau noir */
+body{background:linear-gradient(90deg,transparent 14px,#d6484c80 14px,#d6484c80 16px,transparent 16px),repeating-linear-gradient(#fbf8f1 0 31px,#e6ddcb 31px 32px)}
+main{padding-left:30px}
+header{border:10px solid #b9844a;border-radius:6px}
+li{border-top:8px solid #b9844a;border-radius:4px;background:repeating-linear-gradient(#fff 0 27px,#efe8d8 27px 28px)}
+h1,header p{font-family:"Patrick Hand",cursive}
+/* miniatures en ardoises */
+li{background:none;border:0;padding:0}
+.v{position:relative;display:grid;place-items:center;height:125px;margin:0;background:#2d3136;border:10px solid #c9975a;border-radius:8px;color:#fff;font-size:2.6rem;box-shadow:inset 0 0 24px #0008,0 3px 0 #0002;overflow:hidden}
+.v img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.v .play{position:relative;z-index:1;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#0009;color:#fff;font-size:1.6rem;text-shadow:0 1px 3px #000}
+.t{padding:10px 4px;text-align:center}
+a.v{text-decoration:none}
+a.v:hover{filter:brightness(1.25)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,#b9c4d099 2px,transparent 3px) 0 0/130px 130px;animation:neige 14s linear infinite}
+@keyframes neige{to{background-position:0 1170px}}
+@media(prefers-reduced-motion:reduce){body::after{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Les vlogs du lycée 🎄</h1><p>✏️ La vie au lycée, épisode par épisode.</p></header>
+<nav><a href="#saison-1">Saison 1</a><a href="#saison-2">Saison 2</a></nav>
+<ul id="liste"></ul>
+</main>
+<script>
+// AJOUTE TES VLOGS ICI : un titre et un lien entre guillemets
+// Colle chaque lien entre les guillemets, dans l'ordre des épisodes 1 à 9
+const liens = {
+  "saison-1": ["https://youtu.be/Fotw2zuUUXg?si=jiYNSA584BJpCTSc","","","","","","","",""],
+  "saison-2": ["","","","","","","","",""]
+};
+const saisons = {};
+for (const s in liens) saisons[s] = liens[s].map((lien,i) => ({ titre: "Épisode "+(i+1), lien }));
+function obtenirIdYouTube(url){
+  try{
+    const u = new URL(url);
+    if(u.hostname.includes("youtu.be")) return u.pathname.slice(1);
+    if(u.hostname.includes("youtube.com")){
+      if(u.pathname === "/watch") return u.searchParams.get("v");
+      const match = u.pathname.match(/^\/(?:embed|shorts)\/([^/?]+)/);
+      return match ? match[1] : null;
+    }
+  }catch(error){}
+  return null;
+}
+
+function afficher(){
+  const s = saisons[location.hash.slice(1)] ? location.hash.slice(1) : "saison-1";
+  document.querySelectorAll("nav a").forEach(a => a.hash === "#"+s ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+  const liste = document.getElementById("liste");
+  liste.textContent = "";
+  saisons[s].forEach((e,i) => {
+    const li = document.createElement("li");
+    li.innerHTML = '<div class="v"></div><div class="t"><h2></h2></div>';
+    const ardoise = li.querySelector(".v");
+    li.querySelector("h2").textContent = e.titre;
+
+    if(e.lien){
+      const videoId = obtenirIdYouTube(e.lien);
+      if(videoId){
+        const miniature = document.createElement("img");
+        miniature.src = "https://img.youtube.com/vi/" + videoId + "/hqdefault.jpg";
+        miniature.alt = "Miniature de " + e.titre;
+        miniature.loading = "lazy";
+        ardoise.append(miniature);
+      }
+
+      const boutonLecture = document.createElement("span");
+      boutonLecture.className = "play";
+      boutonLecture.textContent = "▶";
+      ardoise.append(boutonLecture);
+
+      const lienArdoise = document.createElement("a");
+      lienArdoise.className = "v";
+      lienArdoise.href = e.lien;
+      lienArdoise.target = "_blank";
+      lienArdoise.rel = "noopener";
+      lienArdoise.setAttribute("aria-label", "Regarder " + e.titre);
+      lienArdoise.append(...ardoise.childNodes);
+      ardoise.replaceWith(lienArdoise);
+    } else {
+      ardoise.textContent = "▶ " + (i+1);
+    }
+
+    const el = document.createElement(e.lien ? "a" : "span");
+    el.textContent = e.lien ? "Regarder" : "Bientôt disponible";
+    if(e.lien){ el.href = e.lien; el.target = "_blank"; el.rel = "noopener"; }
+    li.querySelector(".t").append(el);
+    liste.append(li);
+  });
+}
+addEventListener("hashchange", afficher);
+afficher();
+</script>
+</body>
+</html>
