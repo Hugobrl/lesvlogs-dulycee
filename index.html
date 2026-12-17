@@ -10,7 +10,7 @@
 :root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:#fbf8f1}
 *{box-sizing:border-box}
 body{margin:0;background:#fbf8f1;color:#2b2622;font-family:"Patrick Hand",cursive;font-size:1.15rem}
-main{max-width:760px;margin:auto;padding:24px 20px 60px}
+main{max-width:760px;margin:auto;padding:24px 20px 100px}
 header{background:#1f5c3a;color:#fff;border-radius:12px;padding:36px 20px;text-align:center}
 h1{font-size:clamp(2.6rem,9vw,4.5rem);font-weight:400;margin:0}
 header p{margin:4px 0 0;opacity:.85}
@@ -41,6 +41,12 @@ a.v:hover{filter:brightness(1.25)}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,#b9c4d099 2px,transparent 3px) 0 0/130px 130px;animation:neige 14s linear infinite}
 @keyframes neige{to{background-position:0 1170px}}
 @media(prefers-reduced-motion:reduce){body::after{display:none}}
+
+/* notification en bas */
+.notif{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:12px;width:min(92vw,520px);padding:12px 16px;background:#d9381e;color:#fff;border:3px solid #fff;border-radius:12px;box-shadow:0 6px 20px #0004;font-size:1.1rem;line-height:1.25}
+.notif span{flex:1;text-align:center}
+.notif button{background:none;border:0;color:#fff;font-size:1.4rem;line-height:1;cursor:pointer;padding:0 4px;opacity:.85}
+.notif button:hover{opacity:1}
 </style>
 </head>
 <body>
@@ -49,6 +55,12 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 <nav><a href="#saison-1">Saison 1</a><a href="#saison-2">Saison 2</a></nav>
 <ul id="liste"></ul>
 </main>
+
+<div class="notif" role="status" aria-live="polite" id="notif">
+  <span>🔔 Le prochain vlog arrive dans quelques jours, restez attentifs</span>
+  <button type="button" aria-label="Fermer la notification" onclick="this.parentElement.remove()">×</button>
+</div>
+
 <script>
 // AJOUTE TES VLOGS ICI : un titre et un lien entre guillemets
 // Colle chaque lien entre les guillemets, dans l'ordre des épisodes 1 à 9
