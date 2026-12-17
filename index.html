@@ -52,13 +52,13 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 </head>
 <body>
 <div id="verrou" style="position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#1f5c3a;color:#fff;padding:20px;text-align:center">
-  <form id="form-mdp" style="background:#fbf8f1;color:#2b2622;border:8px solid #b9844a;border-radius:10px;padding:24px;max-width:340px;width:100%">
+  <div style="background:#fbf8f1;color:#2b2622;border:8px solid #b9844a;border-radius:10px;padding:24px;max-width:340px;width:100%">
     <h2 style="margin:0 0 10px">Accès privé 🔒</h2>
-    <p style="margin:0 0 14px"> Les vlogs ne sont pas pour tout le monde <br> Tape le code si tu fais partie de la DreamTeam:</p>
-    <input type="password" id="champ-mdp" required style="width:100%;padding:10px;margin-bottom:12px;font-family:inherit;font-size:1.1rem;border:2px solid #b9844a;border-radius:6px">
-    <button type="submit" style="width:100%;padding:10px;background:#b3262d;color:#fff;border:0;border-radius:6px;font-family:inherit;font-size:1.15rem;cursor:pointer">Déverrouiller</button>
+    <p style="margin:0 0 14px">Les vlogs ne sont pas pour tout le monde<br>Tape le code si tu fais partie de la DreamTeam :</p>
+    <input type="password" id="champ-mdp" style="width:100%;padding:10px;margin-bottom:12px;font-family:inherit;font-size:1.1rem;border:2px solid #b9844a;border-radius:6px">
+    <button type="button" id="btn-mdp" style="width:100%;padding:10px;background:#b3262d;color:#fff;border:0;border-radius:6px;font-family:inherit;font-size:1.15rem;cursor:pointer">Déverrouiller</button>
     <p id="erreur-mdp" style="margin:10px 0 0;color:#b3262d;display:none">Mot de passe incorrect.</p>
-  </form>
+  </div>
 </div>
 
 <main>
@@ -145,12 +145,62 @@ function afficher(){
 addEventListener("hashchange", afficher);
 afficher();
 
-// Mot de passe
+// =========================================================================
+// RÉGLAGES RAPIDES
+// =========================================================================
+const AFFICHER_NOTIF = true; // false = cachée | true = visible
+const DATE_SORTIE = new Date("2026-12-18T20:00:00");
 const MOT_DE_PASSE = "vlogos";
+
+const notifEl = document.getElementById("notif");
+if (!AFFICHER_NOTIF && notifEl) {
+  notifEl.style.display = "none";
+}
+
+const elChrono = document.getElementById("chrono");
+function majChrono(){
+  if (!AFFICHER_NOTIF || !elChrono) return;
+  const restant = DATE_SORTIE.getTime() - Date.now();
+  if (restant <= 0) {
+    elChrono.textContent = "C'est l'heure !";
+    clearInterval(timer);
+    return;
+  }
+  const h = String(Math.floor(restant / 3600000)).padStart(2, "0");
+  const m = String(Math.floor((restant % 3600000) / 60000)).padStart(2, "0");
+  const s = String(Math.floor((restant % 60000) / 1000)).padStart(2, "0");
+  elChrono.textContent = `${h}:${m}:${s}`;
+}
+const timer = setInterval(majChrono, 1000);
+majChrono();
+
 const verrou = document.getElementById("verrou");
-const formMdp = document.getElementById("form-mdp");
+const btnMdp = document.getElementById("btn-mdp");
 const champMdp = document.getElementById("champ-mdp");
 const erreurMdp = document.getElementById("erreur-mdp");
 
-if (verrou && formMdp && champMdp && erreurMdp) {
-  if (sessionStorage.get
+function verifierMdp(){
+  if (!verrou || !champMdp || !erreurMdp) return;
+  if (champMdp.value === MOT_DE_PASSE) {
+    try { sessionStorage.setItem("vlog_deverrouille", "1"); } catch (e) {}
+    verrou.style.display = "none";
+  } else {
+    erreurMdp.style.display = "block";
+    champMdp.value = "";
+    champMdp.focus();
+  }
+}
+
+try {
+  if (sessionStorage.getItem("vlog_deverrouille") === "1" && verrou) {
+    verrou.style.display = "none";
+  }
+} catch (e) {}
+
+if (btnMdp) btnMdp.addEventListener("click", verifierMdp);
+if (champMdp) champMdp.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") verifierMdp();
+});
+</script>
+</body>
+</html>
