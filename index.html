@@ -54,7 +54,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 // Colle chaque lien entre les guillemets, dans l'ordre des épisodes 1 à 9
 const liens = {
   "saison-1": ["https://youtu.be/Fotw2zuUUXg?si=jiYNSA584BJpCTSc","https://youtu.be/0lgk3NX2yf4?si=L271nr7jDDJEUix9","https://youtu.be/FIkLKj4ghnM?si=KaUHDeP-NXk0Mlyt","https://youtu.be/hPxM8wZR9vY?si=MWLl4gLm1uqrFptq","https://youtu.be/sGt4j_0HgSA?si=HLQi-Gwy6JZ_pNcw","https://youtu.be/2ZX5shI1gdU?si=chbdDS56xBn8ur6Z","https://youtu.be/rVQgZXQkl-A?si=VnizQ0creV1ILObz","https://youtu.be/Hb_MmiNBMr4?si=Q8RX3JbSnMGqY9p6","https://youtu.be/mQZBytpHDJM?si=Qeg5FnGrxqXCDq-7"],
-  "saison-2": ["","","","","","","","",""]
+  "saison-2": ["https://youtu.be/uvSPGqMFAK0?si=Rv_hvrK7lNdIw4zA","https://youtu.be/MpyTiDSmCsI?si=2b4EVK5WAOsXvPF-","","","","","","",""]
 };
 const saisons = {};
 for (const s in liens) saisons[s] = liens[s].map((lien,i) => ({ titre: "Épisode "+(i+1), lien }));
@@ -110,7 +110,7 @@ function afficher(){
     }
 
     const el = document.createElement(e.lien ? "a" : "span");
-    el.textContent = e.lien ? "Regarder" : "Bientôt disponible";
+    el.textContent = e.lien ? "Regarder" : "Patience ça arrive…";
     if(e.lien){ el.href = e.lien; el.target = "_blank"; el.rel = "noopener"; }
     li.querySelector(".t").append(el);
     liste.append(li);
