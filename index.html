@@ -10,7 +10,7 @@
 :root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:#fbf8f1}
 *{box-sizing:border-box}
 body{margin:0;background:#fbf8f1;color:#2b2622;font-family:"Patrick Hand",cursive;font-size:1.15rem}
-main{max-width:760px;margin:auto;padding:24px 20px 100px}
+main{max-width:760px;margin:auto;padding:24px 20px 120px}
 header{background:#1f5c3a;color:#fff;border-radius:12px;padding:36px 20px;text-align:center}
 h1{font-size:clamp(2.6rem,9vw,4.5rem);font-weight:400;margin:0}
 header p{margin:4px 0 0;opacity:.85}
@@ -44,7 +44,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 
 /* notification en bas */
 .notif{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:12px;width:min(92vw,520px);padding:12px 16px;background:#d9381e;color:#fff;border:3px solid #fff;border-radius:12px;box-shadow:0 6px 20px #0004;font-size:1.1rem;line-height:1.25}
-.notif span{flex:1;text-align:center}
+.notif-texte{flex:1;text-align:center;display:flex;flex-direction:column;gap:4px}
+.compte-a-rebours{font-weight:700;font-size:1.25rem;letter-spacing:1px;background:#0003;display:inline-block;margin:0 auto;padding:2px 10px;border-radius:6px;font-variant-numeric:tabular-nums}
 .notif button{background:none;border:0;color:#fff;font-size:1.4rem;line-height:1;cursor:pointer;padding:0 4px;opacity:.85}
 .notif button:hover{opacity:1}
 </style>
@@ -57,7 +58,10 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 </main>
 
 <div class="notif" role="status" aria-live="polite" id="notif">
-  <span>🔔 Le prochain vlog arrive dans quelques jours, restez attentifs</span>
+  <div class="notif-texte">
+    <span>🔔 Le prochain vlog arrive dans quelques jours, soyez attentifs</span>
+    <span class="compte-a-rebours" id="chrono">--:--:--</span>
+  </div>
   <button type="button" aria-label="Fermer la notification" onclick="this.parentElement.remove()">×</button>
 </div>
 
@@ -130,6 +134,30 @@ function afficher(){
 }
 addEventListener("hashchange", afficher);
 afficher();
+
+// =========================================================================
+// COMPTE À REBOURS : modifie DATE_SORTIE si tu as du retard
+// Format : "AAAA-MM-JJTHH:MM:SS" (heure locale de ton appareil)
+// Exemple : "2026-12-18T19:20:00" = demain à 19h20
+// =========================================================================
+const DATE_SORTIE = new Date("2026-12-18T20:00:00");
+
+const elChrono = document.getElementById("chrono");
+function majChrono(){
+  if (!elChrono) return;
+  const restant = DATE_SORTIE.getTime() - Date.now();
+  if (restant <= 0) {
+    elChrono.textContent = "C'est l'heure !";
+    clearInterval(timer);
+    return;
+  }
+  const h = String(Math.floor(restant / 3600000)).padStart(2, "0");
+  const m = String(Math.floor((restant % 3600000) / 60000)).padStart(2, "0");
+  const s = String(Math.floor((restant % 60000) / 1000)).padStart(2, "0");
+  elChrono.textContent = `${h}:${m}:${s}`;
+}
+const timer = setInterval(majChrono, 1000);
+majChrono();
 </script>
 </body>
 </html>
