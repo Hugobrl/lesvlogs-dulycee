@@ -80,4 +80,125 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 // Colle chaque lien entre les guillemets, dans l'ordre des épisodes 1 à 9
 const liens = {
   "saison-1": ["https://youtu.be/Fotw2zuUUXg?si=jiYNSA584BJpCTSc","https://youtu.be/0lgk3NX2yf4?si=L271nr7jDDJEUix9","https://youtu.be/FIkLKj4ghnM?si=KaUHDeP-NXk0Mlyt","https://youtu.be/hPxM8wZR9vY?si=MWLl4gLm1uqrFptq","https://youtu.be/sGt4j_0HgSA?si=HLQi-Gwy6JZ_pNcw","https://youtu.be/2ZX5shI1gdU?si=chbdDS56xBn8ur6Z","https://youtu.be/rVQgZXQkl-A?si=VnizQ0creV1ILObz","https://youtu.be/Hb_MmiNBMr4?si=Q8RX3JbSnMGqY9p6","https://youtu.be/mQZBytpHDJM?si=Qeg5FnGrxqXCDq-7"],
-  "saison-2": ["
+  "saison-2": ["https://youtu.be/uvSPGqMFAK0?si=Rv_hvrK7lNdIw4zA","https://youtu.be/MpyTiDSmCsI?si=2b4EVK5WAOsXvPF-","","","","","","",""]
+};
+const saisons = {};
+for (const s in liens) saisons[s] = liens[s].map((lien,i) => ({ titre: "Épisode "+(i+1), lien }));
+function obtenirIdYouTube(url){
+  try{
+    const u = new URL(url);
+    if(u.hostname.includes("youtu.be")) return u.pathname.slice(1);
+    if(u.hostname.includes("youtube.com")){
+      if(u.pathname === "/watch") return u.searchParams.get("v");
+      const match = u.pathname.match(/^\/(?:embed|shorts)\/([^/?]+)/);
+      return match ? match[1] : null;
+    }
+  }catch(error){}
+  return null;
+}
+
+function afficher(){
+  const s = saisons[location.hash.slice(1)] ? location.hash.slice(1) : "saison-1";
+  document.querySelectorAll("nav a").forEach(a => a.hash === "#"+s ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+  const liste = document.getElementById("liste");
+  liste.textContent = "";
+  saisons[s].forEach((e,i) => {
+    const li = document.createElement("li");
+    li.innerHTML = '<div class="v"></div><div class="t"><h2></h2></div>';
+    const ardoise = li.querySelector(".v");
+    li.querySelector("h2").textContent = e.titre;
+
+    if(e.lien){
+      const videoId = obtenirIdYouTube(e.lien);
+      if(videoId){
+        const miniature = document.createElement("img");
+        miniature.src = "https://img.youtube.com/vi/" + videoId + "/hqdefault.jpg";
+        miniature.alt = "Miniature de " + e.titre;
+        miniature.loading = "lazy";
+        ardoise.append(miniature);
+      }
+
+      const boutonLecture = document.createElement("span");
+      boutonLecture.className = "play";
+      boutonLecture.textContent = "▶";
+      ardoise.append(boutonLecture);
+
+      const lienArdoise = document.createElement("a");
+      lienArdoise.className = "v";
+      lienArdoise.href = e.lien;
+      lienArdoise.target = "_blank";
+      lienArdoise.rel = "noopener";
+      lienArdoise.setAttribute("aria-label", "Regarder " + e.titre);
+      lienArdoise.append(...ardoise.childNodes);
+      ardoise.replaceWith(lienArdoise);
+    } else {
+      ardoise.textContent = "▶ " + (i+1);
+    }
+
+    const el = document.createElement(e.lien ? "a" : "span");
+    el.textContent = e.lien ? "Regarder" : "Patience ça arrive…";
+    if(e.lien){ el.href = e.lien; el.target = "_blank"; el.rel = "noopener"; }
+    li.querySelector(".t").append(el);
+    liste.append(li);
+  });
+}
+addEventListener("hashchange", afficher);
+afficher();
+
+// =========================================================================
+// COMPTE À REBOURS : modifie DATE_SORTIE si tu as du retard
+// Format : "AAAA-MM-JJTHH:MM:SS" (heure locale de ton appareil)
+// Exemple : "2026-12-18T19:20:00" = demain à 19h20
+// =========================================================================
+const DATE_SORTIE = new Date("2026-12-18T20:00:00");
+const elChrono = document.getElementById("chrono");
+function majChrono(){
+  if (!AFFICHER_NOTIF || !elChrono) return;
+  const restant = DATE_SORTIE.getTime() - Date.now();
+  if (restant <= 0) {
+    elChrono.textContent = "C'est l'heure !";
+    clearInterval(timer);
+    return;
+  }
+  const h = String(Math.floor(restant / 3600000)).padStart(2, "0");
+  const m = String(Math.floor((restant % 3600000) / 60000)).padStart(2, "0");
+  const s = String(Math.floor((restant % 60000) / 1000)).padStart(2, "0");
+  elChrono.textContent = `${h}:${m}:${s}`;
+}
+const timer = setInterval(majChrono, 1000);
+majChrono();
+
+// Mot de passe (change "lycee2026" par celui que tu veux)
+const MOT_DE_PASSE = "vlogos";
+const verrou = document.getElementById("verrou");
+const formMdp = document.getElementById("form-mdp");
+const champMdp = document.getElementById("champ-mdp");
+const erreurMdp = document.getElementById("erreur-mdp");
+
+if (sessionStorage.getItem("vlog_deverrouille") === "1") {
+  verrou.remove();
+} else {
+  formMdp.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (champMdp.value === MOT_DE_PASSE) {
+      sessionStorage.setItem("vlog_deverrouille", "1");
+      verrou.remove();
+    } else {
+      erreurMdp.style.display = "block";
+      champMdp.value = "";
+      champMdp.focus();
+    }
+  });
+}
+
+// =========================================================================
+// AFFICHAGE DE LA NOTIFICATION : false = cachée | true = visible
+// =========================================================================
+const AFFICHER_NOTIF = false;
+const notifEl = document.getElementById("notif");
+if (!AFFICHER_NOTIF && notifEl) {
+  notifEl.style.display = "none";
+}
+</script>
+</body>
+</html>
