@@ -51,6 +51,16 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 </style>
 </head>
 <body>
+<div id="verrou" style="position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#1f5c3a;color:#fff;padding:20px;text-align:center">
+  <form id="form-mdp" style="background:#fbf8f1;color:#2b2622;border:8px solid #b9844a;border-radius:10px;padding:24px;max-width:340px;width:100%">
+    <h2 style="margin:0 0 10px">Accès privé 🔒</h2>
+    <p style="margin:0 0 14px">Entre le mot de passe pour voir les vlogs :</p>
+    <input type="password" id="champ-mdp" required style="width:100%;padding:10px;margin-bottom:12px;font-family:inherit;font-size:1.1rem;border:2px solid #b9844a;border-radius:6px">
+    <button type="submit" style="width:100%;padding:10px;background:#b3262d;color:#fff;border:0;border-radius:6px;font-family:inherit;font-size:1.15rem;cursor:pointer">Déverrouiller</button>
+    <p id="erreur-mdp" style="margin:10px 0 0;color:#b3262d;display:none">Mot de passe incorrect.</p>
+  </form>
+</div>
+
 <main>
 <header><h1>Les vlogs du lycée 🎄</h1><p>✏️ La vie au lycée, épisode par épisode.</p></header>
 <nav><a href="#saison-1">Saison 1</a><a href="#saison-2">Saison 2</a></nav>
@@ -140,7 +150,7 @@ afficher();
 // Format : "AAAA-MM-JJTHH:MM:SS" (heure locale de ton appareil)
 // Exemple : "2026-12-18T19:20:00" = demain à 19h20
 // =========================================================================
-const DATE_SORTIE = new Date("2026-12-18T20:00:00");
+const DATE_SORTIE = new Date(2026-12-18T20:00:00);
 
 const elChrono = document.getElementById("chrono");
 function majChrono(){
@@ -158,6 +168,29 @@ function majChrono(){
 }
 const timer = setInterval(majChrono, 1000);
 majChrono();
+
+// Mot de passe (change "lycee2026" par celui que tu veux)
+const MOT_DE_PASSE = "vlogos";
+const verrou = document.getElementById("verrou");
+const formMdp = document.getElementById("form-mdp");
+const champMdp = document.getElementById("champ-mdp");
+const erreurMdp = document.getElementById("erreur-mdp");
+
+if (sessionStorage.getItem("vlog_deverrouille") === "1") {
+  verrou.remove();
+} else {
+  formMdp.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (champMdp.value === MOT_DE_PASSE) {
+      sessionStorage.setItem("vlog_deverrouille", "1");
+      verrou.remove();
+    } else {
+      erreurMdp.style.display = "block";
+      champMdp.value = "";
+      champMdp.focus();
+    }
+  });
+}
 </script>
 </body>
 </html>
