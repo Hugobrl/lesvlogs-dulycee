@@ -153,7 +153,7 @@ afficher();
 const DATE_SORTIE = new Date("2026-12-18T20:00:00");
 const elChrono = document.getElementById("chrono");
 function majChrono(){
-  if (!AFFICHER_NOTIF || !elChrono) return;
+  if (!elChrono) return;
   const restant = DATE_SORTIE.getTime() - Date.now();
   if (restant <= 0) {
     elChrono.textContent = "C'est l'heure !";
@@ -189,15 +189,6 @@ if (sessionStorage.getItem("vlog_deverrouille") === "1") {
       champMdp.focus();
     }
   });
-}
-
-// =========================================================================
-// AFFICHAGE DE LA NOTIFICATION : false = cachée | true = visible
-// =========================================================================
-const AFFICHER_NOTIF = false;
-const notifEl = document.getElementById("notif");
-if (!AFFICHER_NOTIF && notifEl) {
-  notifEl.style.display = "none";
 }
 </script>
 </body>
