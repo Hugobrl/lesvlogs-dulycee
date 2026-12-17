@@ -150,8 +150,7 @@ afficher();
 // Format : "AAAA-MM-JJTHH:MM:SS" (heure locale de ton appareil)
 // Exemple : "2026-12-18T19:20:00" = demain à 19h20
 // =========================================================================
-const DATE_SORTIE = new Date(2026-12-18T20:00:00);
-
+const DATE_SORTIE = new Date("2026-12-18T20:00:00");
 const elChrono = document.getElementById("chrono");
 function majChrono(){
   if (!elChrono) return;
@@ -170,7 +169,7 @@ const timer = setInterval(majChrono, 1000);
 majChrono();
 
 // Mot de passe (change "lycee2026" par celui que tu veux)
-const MOT_DE_PASSE = "2026";
+const MOT_DE_PASSE = "lycee2026";
 const verrou = document.getElementById("verrou");
 const formMdp = document.getElementById("form-mdp");
 const champMdp = document.getElementById("champ-mdp");
