@@ -52,7 +52,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 .notif button:hover{opacity:1}
 
 /* notification de sortie (avec effet secousse) */
-.notif-sortie{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:11;display:flex;align-items:center;gap:12px;width:min(92vw,540px);padding:13px 16px;background:linear-gradient(135deg,#1f5c3a,#154229);color:#fff;border:3px solid #f2d08a;border-radius:14px;box-shadow:0 10px 26px #0005,0 0 0 2px #1f5c3a55;font-size:1.12rem;line-height:1.25;animation:notif-secousse .85s cubic-bezier(.36,.07,.19,.97) both}
+.notif-sortie{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:11;display:flex;align-items:center;gap:12px;width:min(92vw,540px);padding:13px 16px;background:linear-gradient(135deg,#1f5c3a,#154229);color:#fff;border:3px solid #f2d08a;border-radius:14px;box-shadow:0 10px 26px #0005,0 0 0 2px #1f5c3a55;font-size:1.12rem;line-height:1.25;animation:notif-secousse .85s cubic-bezier(.36,.07,.19,.97) both}
 .notif-sortie .notif-texte{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
 .notif-sortie .cta-sortie{display:inline-block;padding:4px 12px;background:#b3262d;color:#fff;text-decoration:none;border-radius:8px;border:2px solid #fff;font-size:1rem;letter-spacing:.3px;box-shadow:0 2px 0 #0004}
 .notif-sortie .cta-sortie:hover{filter:brightness(1.12)}
