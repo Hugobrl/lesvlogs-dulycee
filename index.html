@@ -44,12 +44,30 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 @keyframes neige{to{background-position:0 1170px}}
 @media(prefers-reduced-motion:reduce){body::after{display:none}}
 
-/* notification en bas */
+/* notification en bas (compte à rebours) */
 .notif{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:12px;width:min(92vw,520px);padding:12px 16px;background:#d9381e;color:#fff;border:3px solid #fff;border-radius:12px;box-shadow:0 6px 20px #0004;font-size:1.1rem;line-height:1.25}
 .notif-texte{flex:1;text-align:center;display:flex;flex-direction:column;gap:4px}
 .compte-a-rebours{font-weight:700;font-size:1.25rem;letter-spacing:1px;background:#0003;display:inline-block;margin:0 auto;padding:2px 10px;border-radius:6px;font-variant-numeric:tabular-nums}
 .notif button{background:none;border:0;color:#fff;font-size:1.4rem;line-height:1;cursor:pointer;padding:0 4px;opacity:.85}
 .notif button:hover{opacity:1}
+
+/* notification de sortie (avec effet secousse) */
+.notif-sortie{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:11;display:flex;align-items:center;gap:12px;width:min(92vw,540px);padding:13px 16px;background:linear-gradient(135deg,#1f5c3a,#154229);color:#fff;border:3px solid #f2d08a;border-radius:14px;box-shadow:0 10px 26px #0005,0 0 0 2px #1f5c3a55;font-size:1.12rem;line-height:1.25;animation:notif-secousse .85s cubic-bezier(.36,.07,.19,.97) both}
+.notif-sortie .notif-texte{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.notif-sortie .cta-sortie{display:inline-block;padding:4px 12px;background:#b3262d;color:#fff;text-decoration:none;border-radius:8px;border:2px solid #fff;font-size:1rem;letter-spacing:.3px;box-shadow:0 2px 0 #0004}
+.notif-sortie .cta-sortie:hover{filter:brightness(1.12)}
+.notif-sortie button{background:none;border:0;color:#fff;font-size:1.45rem;line-height:1;cursor:pointer;padding:0 4px;opacity:.9}
+.notif-sortie button:hover{opacity:1}
+@keyframes notif-secousse{
+  0%{transform:translate(-50%,40px) scale(.94);opacity:0}
+  45%{transform:translate(-50%,-4px) scale(1.02);opacity:1}
+  58%{transform:translate(calc(-50% - 9px),0) rotate(-1.6deg)}
+  70%{transform:translate(calc(-50% + 9px),0) rotate(1.6deg)}
+  82%{transform:translate(calc(-50% - 5px),0) rotate(-.9deg)}
+  92%{transform:translate(calc(-50% + 4px),0) rotate(.6deg)}
+  100%{transform:translate(-50%,0) rotate(0deg);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){.notif-sortie{animation:none}}
 </style>
 </head>
 <body>
@@ -68,6 +86,14 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 <nav><a href="#saison-1">Saison 1</a><a href="#saison-2">Saison 2</a></nav>
 <ul id="liste"></ul>
 </main>
+
+<div class="notif-sortie" role="status" aria-live="polite" id="notif-sortie">
+  <div class="notif-texte">
+    <span>🎉 Un nouveau vlog vient de sortir, regarde-le vite !</span>
+    <a class="cta-sortie" id="lien-notif-sortie" href="https://youtu.be/OxH9CJTLx0Y" target="_blank" rel="noopener">Regarder</a>
+  </div>
+  <button type="button" aria-label="Fermer la notification de sortie" onclick="this.parentElement.remove()">×</button>
+</div>
 
 <div class="notif" role="status" aria-live="polite" id="notif">
   <div class="notif-texte">
@@ -88,7 +114,9 @@ const liens = {
 // =========================================================================
 // RÉGLAGES RAPIDES
 // =========================================================================
-const AFFICHER_NOTIF = true; // false = cachée | true = visible
+const AFFICHER_NOTIF = true; // false = cachée | true = visible (compte à rebours)
+const AFFICHER_NOTIF_SORTIE = true; // false = cachée | true = visible (nouveau vlog)
+const LIEN_NOUVEAU_VLOG = "https://youtu.be/OxH9CJTLx0Y";
 const DATE_SORTIE = new Date("2026-12-18T21:15:00");
 const MOT_DE_PASSE = "vlogos";
 
@@ -187,6 +215,15 @@ function afficher(){
 }
 addEventListener("hashchange", afficher);
 afficher();
+
+const notifSortieEl = document.getElementById("notif-sortie");
+const lienNotifSortieEl = document.getElementById("lien-notif-sortie");
+if (lienNotifSortieEl && LIEN_NOUVEAU_VLOG) {
+  lienNotifSortieEl.href = LIEN_NOUVEAU_VLOG;
+}
+if ((!AFFICHER_NOTIF_SORTIE || !LIEN_NOUVEAU_VLOG) && notifSortieEl) {
+  notifSortieEl.style.display = "none";
+}
 
 const notifEl = document.getElementById("notif");
 if (!AFFICHER_NOTIF && notifEl) {
